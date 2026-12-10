@@ -55,6 +55,12 @@ button.link{background:none;border:0;color:#7fb3ff;padding:0;font-size:12.5px;te
 .rec h3{margin:0 0 4px;font-size:15px}
 .rec p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.5}
 .rec button{background:#fff;color:#111;border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px}
+.sess{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.sess .dot{width:12px;height:12px;border-radius:50%;background:#555;flex:none}
+.sess.on .dot{background:#1db954}
+.sess .nm{flex:1}.sess .nm b{display:block;font-size:15px}.sess .nm span{font-size:12px;color:var(--muted)}
+.sess button{background:#2a2a3d;border:0;color:#fff;border-radius:10px;padding:9px 10px;font-size:12.5px}
+.sess button.login{background:#fff;color:#111;font-weight:700}
 </style>
 </head>
 <body>
@@ -68,6 +74,21 @@ button.link{background:none;border:0;color:#7fb3ff;padding:0;font-size:12.5px;te
   <button onclick="searchJustWatch()">Buscar</button>
 </div>
 <div class="hint">La búsqueda usa <b>JustWatch España</b>: te dice en cuál de tus plataformas está ese título, porque Netflix, Disney+ o Max no dejan buscar en todas a la vez desde fuera.</div>
+
+<section>
+  <h2>🔐 Mis sesiones</h2>
+  <p id="sess-count">Marca en cuáles ya has iniciado sesión. El Hub no guarda tus contraseñas, solo si ya entraste en esa app.</p>
+  <div id="sess-list"></div>
+</section>
+
+<section>
+  <h2>📋 Mi lista única · JustWatch</h2>
+  <p>Como las plataformas no comparten su lista, usa una cuenta gratis de JustWatch como lista única. Ahí marcas que tienes Netflix, Max, Disney+, Prime, SkyShowtime y Rakuten TV, y añades títulos a tu lista. Desde aquí la abres con un toque.</p>
+  <div class="rec"><h3>1 · Crea tu cuenta gratis</h3><p>En JustWatch, gratis, sin tarjeta. Es solo para tu lista y tus recomendaciones.</p><button onclick="openUrl('https://www.justwatch.com/es')">Abrir JustWatch →</button></div>
+  <div class="rec"><h3>2 · Marca tus plataformas en JustWatch</h3><p>En JustWatch &gt; Proveedores, activa solo las tuyas. Así solo te recomienda lo que puedes ver.</p><button onclick="openUrl('https://www.justwatch.com/es')">Marcar mis plataformas →</button></div>
+  <div class="rec"><h3>3 · Abre tu lista única</h3><p>Todo lo que guardes en JustWatch, en cualquier móvil o web, aparece aquí.</p><button onclick="openUrl('https://www.justwatch.com/es/watchlist')">Abrir mi lista en JustWatch →</button></div>
+  <div class="rec"><h3>App de JustWatch</h3><p>Si prefieres la app, instálala desde Google Play y entra con la misma cuenta.</p><button onclick="openUrl('https://play.google.com/store/apps/details?id=com.justwatch.justwatch')">JustWatch en Google Play →</button></div>
+</section>
 
 <section>
   <h2>▶ Seguir viendo</h2>
@@ -118,18 +139,18 @@ button.link{background:none;border:0;color:#7fb3ff;padding:0;font-size:12.5px;te
 
 <script>
 const PLATFORMS=[
- {id:'netflix',name:'Netflix',tag:'Series y pelis',cat:'pago',pkg:'com.netflix.mediaclient',web:'https://www.netflix.com/',cls:'netflix',letter:'N'},
- {id:'max',name:'HBO Max',tag:'Max · HBO, DC, Warner',cat:'pago',pkg:'com.hbo.hbonow',web:'https://play.max.com/',cls:'max',letter:'M'},
- {id:'skyshowtime',name:'SkyShowtime',tag:'Paramount, Peacock, Sky',cat:'pago',pkg:'com.skyshowtime.skyshowtime',web:'https://www.skyshowtime.com/es',cls:'skyshowtime',letter:'S'},
- {id:'rakuten',name:'Rakuten TV',tag:'Pelis de alquiler y gratis',cat:'pago',pkg:'tv.rakuten.rakutentv',web:'https://rakuten.tv/es',cls:'rakuten',letter:'R'},
- {id:'disney',name:'Disney+',tag:'Disney, Pixar, Marvel, Star Wars',cat:'pago',pkg:'com.disney.disneyplus',web:'https://www.disneyplus.com/es-es',cls:'disney',letter:'D'},
- {id:'prime',name:'Prime Video',tag:'Amazon Prime Video',cat:'pago',pkg:'com.amazon.avod.thirdpartyclient',web:'https://www.primevideo.com/',cls:'prime',letter:'▶'},
- {id:'rtve',name:'RTVE Play',tag:'La 1, La 2, series y archivo',cat:'gratis',pkg:'es.rtve.alacarta',web:'https://www.rtve.es/play/',cls:'rtve',letter:'▶'},
- {id:'pluto',name:'Pluto TV',tag:'Canales en directo gratis',cat:'gratis',pkg:'tv.pluto.android',web:'https://pluto.tv/es/live-tv',cls:'pluto',letter:'P'},
- {id:'tubi',name:'Tubi',tag:'Pelis y series gratis',cat:'gratis',pkg:'com.tubitv',web:'https://tubitv.com/',cls:'tubi',letter:'T'},
- {id:'spotify',name:'Spotify',tag:'Música y podcasts',cat:'audio',pkg:'com.spotify.music',web:'https://open.spotify.com/',cls:'spotify',letter:'♪'},
- {id:'ivoox',name:'iVoox',tag:'Podcasts en español',cat:'audio',pkg:'com.ivoox.app',web:'https://www.ivoox.com/',cls:'ivoox',letter:'i'},
- {id:'vlc',name:'VLC',tag:'Reproductor para tus vídeos',cat:'gratis',pkg:'org.videolan.vlc',web:'https://www.videolan.org/vlc/',cls:'vlc',letter:'V'},
+ {id:'netflix',name:'Netflix',tag:'Series y pelis',cat:'pago',pkg:'com.netflix.mediaclient',web:'https://www.netflix.com/',login:'https://www.netflix.com/login',cls:'netflix',letter:'N'},
+ {id:'max',name:'HBO Max',tag:'Max · HBO, DC, Warner',cat:'pago',pkg:'com.hbo.hbonow',web:'https://play.max.com/',login:'https://play.max.com/login',cls:'max',letter:'M'},
+ {id:'skyshowtime',name:'SkyShowtime',tag:'Paramount, Peacock, Sky',cat:'pago',pkg:'com.skyshowtime.skyshowtime',web:'https://www.skyshowtime.com/es',login:'https://www.skyshowtime.com/es',cls:'skyshowtime',letter:'S'},
+ {id:'rakuten',name:'Rakuten TV',tag:'Pelis de alquiler y gratis',cat:'pago',pkg:'tv.rakuten.rakutentv',web:'https://rakuten.tv/es',login:'https://rakuten.tv/es/login',cls:'rakuten',letter:'R'},
+ {id:'disney',name:'Disney+',tag:'Disney, Pixar, Marvel, Star Wars',cat:'pago',pkg:'com.disney.disneyplus',web:'https://www.disneyplus.com/es-es',login:'https://www.disneyplus.com/es-es/login',cls:'disney',letter:'D'},
+ {id:'prime',name:'Prime Video',tag:'Amazon Prime Video',cat:'pago',pkg:'com.amazon.avod.thirdpartyclient',web:'https://www.primevideo.com/',login:'https://www.amazon.es/ap/signin',cls:'prime',letter:'▶'},
+ {id:'rtve',name:'RTVE Play',tag:'La 1, La 2, series y archivo',cat:'gratis',pkg:'es.rtve.alacarta',web:'https://www.rtve.es/play/',login:'https://www.rtve.es/play/',cls:'rtve',letter:'▶'},
+ {id:'pluto',name:'Pluto TV',tag:'Canales en directo gratis',cat:'gratis',pkg:'tv.pluto.android',web:'https://pluto.tv/es/live-tv',login:'',cls:'pluto',letter:'P'},
+ {id:'tubi',name:'Tubi',tag:'Pelis y series gratis',cat:'gratis',pkg:'com.tubitv',web:'https://tubitv.com/',login:'',cls:'tubi',letter:'T'},
+ {id:'spotify',name:'Spotify',tag:'Música y podcasts',cat:'audio',pkg:'com.spotify.music',web:'https://open.spotify.com/',login:'https://accounts.spotify.com/login',cls:'spotify',letter:'♪'},
+ {id:'ivoox',name:'iVoox',tag:'Podcasts en español',cat:'audio',pkg:'com.ivoox.app',web:'https://www.ivoox.com/',login:'https://www.ivoox.com/login',cls:'ivoox',letter:'i'},
+ {id:'vlc',name:'VLC',tag:'Reproductor para tus vídeos',cat:'gratis',pkg:'org.videolan.vlc',web:'https://www.videolan.org/vlc/',login:'',cls:'vlc',letter:'V'},
 ];
 const GENRES=[
  {id:'accion',name:'Acción',slug:'accion'},
@@ -208,12 +229,28 @@ function renderRecs(){
   d.innerHTML=`<h3>¿Dónde está eso que buscas?</h3><p>Escribe arriba el título y JustWatch te dice si está en Netflix, Max, Disney+, Prime, SkyShowtime o Rakuten TV.</p><button onclick="document.getElementById('q').focus()">Buscar un título →</button>`;
   el.appendChild(d);
 }
+
+let sessions=JSON.parse(localStorage.getItem('hub_sessions')||'[]');
+function renderSessions(){
+  const el=document.getElementById('sess-list'); if(!el) return; el.innerHTML='';
+  const needLogin=PLATFORMS.filter(p=>p.login);
+  const on=needLogin.filter(p=>sessions.includes(p.id)).length;
+  document.getElementById('sess-count').textContent=`${on} de ${needLogin.length} con sesión iniciada · Marca en cuáles ya has iniciado sesión. El Hub no guarda tus contraseñas, solo si ya entraste en esa app.`;
+  PLATFORMS.forEach(p=>{
+    const d=document.createElement('div'); d.className='sess'+(sessions.includes(p.id)?' on':'');
+    const isOn=sessions.includes(p.id);
+    d.innerHTML=`<span class="dot"></span><span class="nm"><b>${p.name}</b><span>${p.login?(isOn?'Sesión iniciada':'Sin marcar como iniciada'):'No necesita inicio de sesión'}</span></span>${p.login?`<button class="login" onclick="openUrl('${p.login}')">Iniciar sesión</button>`:''}<button onclick="toggleSession('${p.id}')">${isOn?'✓ Iniciada':'Marcar'}</button>`;
+    el.appendChild(d);
+  });
+}
+function toggleSession(id){ sessions=sessions.includes(id)?sessions.filter(x=>x!==id):[...sessions,id]; localStorage.setItem('hub_sessions',JSON.stringify(sessions)); renderSessions(); }
+
 function openPlatform(p){ if(window.Android && Android.launchApp){ Android.launchApp(p.pkg, p.web); } else { window.open(p.web,'_blank'); } }
 function openUrl(u){ if(window.Android && Android.openUrl){ Android.openUrl(u); } else { window.open(u,'_blank'); } }
 function searchJustWatch(){ const q=document.getElementById('q').value.trim(); if(!q) return; openUrl('https://www.justwatch.com/es/buscar?q='+encodeURIComponent(q)); }
 document.getElementById('q').addEventListener('keydown',e=>{ if(e.key==='Enter') searchJustWatch(); });
 document.getElementById('f-platform').innerHTML=PLATFORMS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-renderPlatforms(); renderWatch(); renderGenres(); renderRecs();
+renderPlatforms(); renderWatch(); renderGenres(); renderRecs(); renderSessions();
 </script>
 </body>
 </html>
