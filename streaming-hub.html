@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Streaming Hub — Mis plataformas</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b0b12;--card:#171724;--text:#f5f5f7;--muted:#a8a8b8;--line:#2a2a3d}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:22px 18px 10px}
+h1{margin:0;font-size:26px;letter-spacing:-.3px}
+h1 span{color:#e50914}
+p.sub{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.search{margin:14px 18px 4px;display:flex;gap:8px}
+.search input{flex:1;background:#fff;color:#111;border:0;border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
+.search button{background:#e50914;color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:700;font-size:15px}
+.hint{margin:8px 18px 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.hint b{color:#ddd}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 0}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 12px;font-size:13px}
+.chip.active{background:#fff;color:#111;border-color:#fff;font-weight:700}
+section{padding:18px 18px 6px}
+section h2{margin:0 0 3px;font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+section p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--text);cursor:pointer;min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
+.card:active{transform:scale(.98)}
+.logo{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;margin-bottom:10px}
+.name{font-weight:800;font-size:16px;line-height:1.15}
+.tag{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}
+.fav{float:right;font-size:18px;line-height:1}
+.card.fav-card{border-color:#e50914}
+.netflix{background:#e50914}.max{background:#002be7}.skyshowtime{background:#00a8e8}.rakuten{background:#bf0000}.disney{background:#113ccf}.prime{background:#00a8e1}.rtve{background:#c00}.pluto{background:#ffcc00;color:#111}.tubi{background:#ff4d00}.spotify{background:#1db954}.ivoox{background:#ff6a00}.vlc{background:#ff8800}
+.foot{padding:18px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.foot b{color:#ddd}
+button.link{background:none;border:0;color:#7fb3ff;padding:0;font-size:12.5px;text-decoration:underline}
+.row{display:flex;gap:8px;margin:12px 18px 0}
+.row button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px;font-size:14px}
+.watch{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.watch h3{margin:0;font-size:16px}
+.watch .meta{color:var(--muted);font-size:13px;margin:4px 0 8px}
+.bar{height:8px;background:#2a2a3d;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:#e50914}
+.wbtns{display:flex;gap:8px;flex-wrap:wrap}
+.wbtns button{background:#2a2a3d;border:0;color:#fff;border-radius:10px;padding:9px 11px;font-size:13px}
+.wbtns button.primary{background:#e50914;font-weight:700}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:16px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.form label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.form input,.form select{width:100%;background:#fff;color:#111;border:0;border-radius:10px;padding:11px;font-size:15px}
+.form input[type=range]{padding:0}
+.addbtn{width:100%;background:#e50914;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;margin-top:12px}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.rec h3{margin:0 0 4px;font-size:15px}
+.rec p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.5}
+.rec button{background:#fff;color:#111;border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mis <span>plataformas</span></h1>
+  <p class="sub">Un solo icono para todas tus suscripciones. Toca una plataforma y se abre su app. Si no está instalada, se abre su web o Google Play.</p>
+</header>
+
+<div class="search">
+  <input id="q" type="search" placeholder="Busca una peli o serie…" enterkeyhint="search">
+  <button onclick="searchJustWatch()">Buscar</button>
+</div>
+<div class="hint">La búsqueda usa <b>JustWatch España</b>: te dice en cuál de tus plataformas está ese título, porque Netflix, Disney+ o Max no dejan buscar en todas a la vez desde fuera.</div>
+
+<section>
+  <h2>▶ Seguir viendo</h2>
+  <p>Tu lista dentro del Hub. La añades tú una vez, y luego retomas donde ibas con un toque.</p>
+  <div id="watch-list"></div>
+  <button class="addbtn" onclick="toggleForm()">+ Añadir algo que estoy viendo</button>
+  <div id="form-wrap" style="display:none;margin-top:12px">
+    <div class="form">
+      <label>Título</label><input id="f-title" placeholder="Ej. Stranger Things">
+      <label>Plataforma</label><select id="f-platform"></select>
+      <label>Temporada / episodio (opcional)</label><input id="f-ep" placeholder="Ej. T5 E3">
+      <label>Estado</label><select id="f-status"><option value="viendo">Estoy viéndolo</option><option value="quiero">Quiero verlo</option></select>
+      <label>Progreso: <span id="f-prog-label">0%</span></label><input id="f-prog" type="range" min="0" max="100" value="0" oninput="document.getElementById('f-prog-label').textContent=this.value+'%'">
+      <button class="addbtn" onclick="addWatch()">Guardar en Seguir viendo</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>✦ Recomendaciones para ti</h2>
+  <p>Elige tus géneros y te llevo directo a lo que está en tendencia en España en ese género. No es un algoritmo de Netflix, es tu Hub filtrando JustWatch.</p>
+  <div class="chips" id="genre-chips"></div>
+  <div id="rec-list" style="margin-top:12px"></div>
+</section>
+
+<div class="chips" id="chips">
+  <button class="chip active" onclick="filterCat('all',this)">Todas</button>
+  <button class="chip" onclick="filterCat('pago',this)">De pago</button>
+  <button class="chip" onclick="filterCat('gratis',this)">Gratis</button>
+  <button class="chip" onclick="filterCat('audio',this)">Audio</button>
+  <button class="chip" onclick="filterCat('fav',this)">★ Favoritas</button>
+</div>
+
+<div class="row">
+  <button onclick="openUrl('https://www.justwatch.com/es')">🆕 Novedades en JustWatch</button>
+  <button onclick="openUrl('https://www.justwatch.com/es/popular')">🔥 Tendencias hoy</button>
+</div>
+
+<section id="sec-pago"><h2>De pago · 6</h2><p>Tus suscripciones principales</p><div class="grid" id="grid-pago"></div></section>
+<section id="sec-gratis"><h2>Gratis</h2><p>Sin suscripción</p><div class="grid" id="grid-gratis"></div></section>
+<section id="sec-audio"><h2>Audio</h2><p>Música y podcasts</p><div class="grid" id="grid-audio"></div></section>
+
+<div class="foot">
+  <b>Por qué “Seguir viendo” es manual:</b> Netflix, Max, Disney+, Prime y SkyShowtime no dan a ninguna app externa acceso a tu historial ni a tu “seguir viendo”. Tampoco dejan meter su reproductor dentro de otra app, por DRM y por tu sesión. Por eso el Hub no puede importarlo solo: tú añades el título una vez y el Hub sí guarda tu progreso, tu episodio y en qué plataforma está, y te devuelve a ella con un toque.<br><br>
+  <b>Consejo para la tele TCL:</b> abre aquí la plataforma y usa el icono de Cast / enviar a TV que sale dentro de cada app.<br><br>
+  Todo se guarda solo en este móvil, sin cuenta ni contraseña.
+</div>
+
+<script>
+const PLATFORMS=[
+ {id:'netflix',name:'Netflix',tag:'Series y pelis',cat:'pago',pkg:'com.netflix.mediaclient',web:'https://www.netflix.com/',cls:'netflix',letter:'N'},
+ {id:'max',name:'HBO Max',tag:'Max · HBO, DC, Warner',cat:'pago',pkg:'com.hbo.hbonow',web:'https://play.max.com/',cls:'max',letter:'M'},
+ {id:'skyshowtime',name:'SkyShowtime',tag:'Paramount, Peacock, Sky',cat:'pago',pkg:'com.skyshowtime.skyshowtime',web:'https://www.skyshowtime.com/es',cls:'skyshowtime',letter:'S'},
+ {id:'rakuten',name:'Rakuten TV',tag:'Pelis de alquiler y gratis',cat:'pago',pkg:'tv.rakuten.rakutentv',web:'https://rakuten.tv/es',cls:'rakuten',letter:'R'},
+ {id:'disney',name:'Disney+',tag:'Disney, Pixar, Marvel, Star Wars',cat:'pago',pkg:'com.disney.disneyplus',web:'https://www.disneyplus.com/es-es',cls:'disney',letter:'D'},
+ {id:'prime',name:'Prime Video',tag:'Amazon Prime Video',cat:'pago',pkg:'com.amazon.avod.thirdpartyclient',web:'https://www.primevideo.com/',cls:'prime',letter:'▶'},
+ {id:'rtve',name:'RTVE Play',tag:'La 1, La 2, series y archivo',cat:'gratis',pkg:'es.rtve.alacarta',web:'https://www.rtve.es/play/',cls:'rtve',letter:'▶'},
+ {id:'pluto',name:'Pluto TV',tag:'Canales en directo gratis',cat:'gratis',pkg:'tv.pluto.android',web:'https://pluto.tv/es/live-tv',cls:'pluto',letter:'P'},
+ {id:'tubi',name:'Tubi',tag:'Pelis y series gratis',cat:'gratis',pkg:'com.tubitv',web:'https://tubitv.com/',cls:'tubi',letter:'T'},
+ {id:'spotify',name:'Spotify',tag:'Música y podcasts',cat:'audio',pkg:'com.spotify.music',web:'https://open.spotify.com/',cls:'spotify',letter:'♪'},
+ {id:'ivoox',name:'iVoox',tag:'Podcasts en español',cat:'audio',pkg:'com.ivoox.app',web:'https://www.ivoox.com/',cls:'ivoox',letter:'i'},
+ {id:'vlc',name:'VLC',tag:'Reproductor para tus vídeos',cat:'gratis',pkg:'org.videolan.vlc',web:'https://www.videolan.org/vlc/',cls:'vlc',letter:'V'},
+];
+const GENRES=[
+ {id:'accion',name:'Acción',slug:'accion'},
+ {id:'comedia',name:'Comedia',slug:'comedia'},
+ {id:'terror',name:'Terror',slug:'terror'},
+ {id:'ciencia-ficcion',name:'Ciencia ficción',slug:'ciencia-ficcion'},
+ {id:'thriller',name:'Thriller',slug:'thriller'},
+ {id:'drama',name:'Drama',slug:'drama'},
+ {id:'documental',name:'Documental',slug:'documental'},
+ {id:'animacion',name:'Animación / Anime',slug:'animacion'},
+ {id:'fantasia',name:'Fantasía',slug:'fantasia'},
+ {id:'crimen',name:'Crimen',slug:'crimen'},
+];
+let favs=JSON.parse(localStorage.getItem('hub_favs')||'[]');
+let watch=JSON.parse(localStorage.getItem('hub_watch')||'[]');
+let genres=JSON.parse(localStorage.getItem('hub_genres')||'["accion","comedia"]');
+let currentCat='all';
+function plat(id){return PLATFORMS.find(p=>p.id===id)||PLATFORMS[0];}
+function renderPlatforms(){
+  ['pago','gratis','audio'].forEach(cat=>{
+    const el=document.getElementById('grid-'+cat); el.innerHTML='';
+    PLATFORMS.filter(p=>p.cat===cat).forEach(p=>{
+      if(currentCat!=='all' && currentCat!=='fav' && p.cat!==currentCat) return;
+      if(currentCat==='fav' && !favs.includes(p.id)) return;
+      const b=document.createElement('button'); b.className='card'+(favs.includes(p.id)?' fav-card':'');
+      b.innerHTML=`<span><span class="fav" onclick="event.stopPropagation();toggleFav('${p.id}')">${favs.includes(p.id)?'★':'☆'}</span><span class="logo ${p.cls}">${p.letter}</span><span class="name">${p.name}</span><span class="tag">${p.tag}</span></span>`;
+      b.onclick=()=>openPlatform(p); el.appendChild(b);
+    });
+  });
+  document.getElementById('sec-pago').style.display=(currentCat==='all'||currentCat==='pago'||currentCat==='fav')?'':'none';
+  document.getElementById('sec-gratis').style.display=(currentCat==='all'||currentCat==='gratis'||currentCat==='fav')?'':'none';
+  document.getElementById('sec-audio').style.display=(currentCat==='all'||currentCat==='audio'||currentCat==='fav')?'':'none';
+}
+function toggleFav(id){ favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id]; localStorage.setItem('hub_favs',JSON.stringify(favs)); renderPlatforms(); }
+function filterCat(c,el){ currentCat=c; document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('active')); el.classList.add('active'); renderPlatforms(); }
+function renderWatch(){
+  const el=document.getElementById('watch-list'); el.innerHTML='';
+  if(!watch.length){ el.innerHTML='<div class="empty">Aún no tienes nada aquí.<br>Añade tu primera serie o peli arriba: título, plataforma y episodio. La próxima vez la retomas desde aquí sin buscarla en cada app.</div>'; return; }
+  [...watch].sort((a,b)=>b.updated-a.updated).forEach(w=>{
+    const p=plat(w.platform);
+    const d=document.createElement('div'); d.className='watch';
+    d.innerHTML=`<h3>${w.title}</h3><div class="meta">${p.name}${w.ep?' · '+w.ep:''} · ${w.status==='viendo'?'Estoy viéndolo':'Quiero verlo'} · ${w.progress}%</div><div class="bar"><i style="width:${w.progress}%"></i></div><div class="wbtns"><button class="primary" onclick="resumeWatch('${w.id}')">▶ Seguir en ${p.name}</button><button onclick="bump('${w.id}')">+10%</button><button onclick="toggleStatus('${w.id}')">${w.status==='viendo'?'Pasar a Quiero ver':'Pasar a Viendo'}</button><button onclick="delWatch('${w.id}')">Eliminar</button></div>`;
+    el.appendChild(d);
+  });
+}
+function toggleForm(){ const w=document.getElementById('form-wrap'); w.style.display=w.style.display==='none'?'block':'none'; }
+function addWatch(){
+  const t=document.getElementById('f-title').value.trim(); if(!t){alert('Pon el título');return;}
+  watch.push({id:Date.now().toString(),title:t,platform:document.getElementById('f-platform').value,ep:document.getElementById('f-ep').value.trim(),status:document.getElementById('f-status').value,progress:parseInt(document.getElementById('f-prog').value),updated:Date.now()});
+  localStorage.setItem('hub_watch',JSON.stringify(watch));
+  document.getElementById('f-title').value=''; document.getElementById('f-ep').value=''; document.getElementById('f-prog').value=0; document.getElementById('f-prog-label').textContent='0%';
+  toggleForm(); renderWatch();
+}
+function resumeWatch(id){ const w=watch.find(x=>x.id===id); if(w) openPlatform(plat(w.platform)); }
+function bump(id){ const w=watch.find(x=>x.id===id); w.progress=Math.min(100,w.progress+10); w.updated=Date.now(); if(w.progress>=100) w.status='viendo'; localStorage.setItem('hub_watch',JSON.stringify(watch)); renderWatch(); }
+function toggleStatus(id){ const w=watch.find(x=>x.id===id); w.status=w.status==='viendo'?'quiero':'viendo'; w.updated=Date.now(); localStorage.setItem('hub_watch',JSON.stringify(watch)); renderWatch(); }
+function delWatch(id){ if(confirm('¿Eliminar de Seguir viendo?')){ watch=watch.filter(x=>x.id!==id); localStorage.setItem('hub_watch',JSON.stringify(watch)); renderWatch(); } }
+function renderGenres(){
+  const c=document.getElementById('genre-chips'); c.innerHTML='';
+  GENRES.forEach(g=>{
+    const b=document.createElement('button'); b.className='chip'+(genres.includes(g.id)?' active':''); b.textContent=g.name;
+    b.onclick=()=>{ genres=genres.includes(g.id)?genres.filter(x=>x!==g.id):[...genres,g.id]; localStorage.setItem('hub_genres',JSON.stringify(genres)); renderGenres(); renderRecs(); };
+    c.appendChild(b);
+  });
+}
+function renderRecs(){
+  const el=document.getElementById('rec-list'); el.innerHTML='';
+  if(!genres.length){ el.innerHTML='<div class="empty">Elige al menos un género arriba para ver recomendaciones.</div>'; return; }
+  genres.slice(0,4).forEach(gid=>{
+    const g=GENRES.find(x=>x.id===gid); if(!g) return;
+    const d=document.createElement('div'); d.className='rec';
+    d.innerHTML=`<h3>${g.name} · en tendencia en España</h3><p>Lo más visto ahora en ${g.name.toLowerCase()} en tus plataformas, según JustWatch España.</p><button onclick="openUrl('https://www.justwatch.com/es/genre/${g.slug}')">Ver ${g.name.toLowerCase()} en JustWatch →</button>`;
+    el.appendChild(d);
+  });
+  const d=document.createElement('div'); d.className='rec';
+  d.innerHTML=`<h3>¿Dónde está eso que buscas?</h3><p>Escribe arriba el título y JustWatch te dice si está en Netflix, Max, Disney+, Prime, SkyShowtime o Rakuten TV.</p><button onclick="document.getElementById('q').focus()">Buscar un título →</button>`;
+  el.appendChild(d);
+}
+function openPlatform(p){ if(window.Android && Android.launchApp){ Android.launchApp(p.pkg, p.web); } else { window.open(p.web,'_blank'); } }
+function openUrl(u){ if(window.Android && Android.openUrl){ Android.openUrl(u); } else { window.open(u,'_blank'); } }
+function searchJustWatch(){ const q=document.getElementById('q').value.trim(); if(!q) return; openUrl('https://www.justwatch.com/es/buscar?q='+encodeURIComponent(q)); }
+document.getElementById('q').addEventListener('keydown',e=>{ if(e.key==='Enter') searchJustWatch(); });
+document.getElementById('f-platform').innerHTML=PLATFORMS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+renderPlatforms(); renderWatch(); renderGenres(); renderRecs();
+</script>
+</body>
+</html>
